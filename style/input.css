@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@source "../src/**/*.rs";
+
+@theme {
+  --color-ink: #0f1113;
+  --color-panel: #181b1f;
+  --color-line: #2a2f36;
+  --color-bone: #e8e6e1;
+  --color-ash: #9ca3af;
+  --color-amber: #fe9d01;
+  --color-amber-hi: #ffb733;
+  --font-display: "Poppins", system-ui, sans-serif;
+  --font-body: "Poppins", system-ui, sans-serif;
+  --animate-float: float 7s ease-in-out infinite;
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.02); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ink text-bone font-body antialiased; }
+  section[id] { scroll-margin-top: 3.5rem; }
+}

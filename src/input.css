@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@source "../public/index.html";
+
+@theme {
+  --color-rust: #cd412b;
+  --color-rust-dark: #8f2a1a;
+  --color-ember: #e8863a;
+  --color-ink: #121212;
+  --color-panel: #1e1b19;
+  --color-panel-2: #2a2521;
+  --color-line: #3a332d;
+  --color-bone: #e9e2d8;
+  --color-ash: #a39a8f;
+  --font-display: "Oswald", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ink text-bone font-body antialiased; }
+}
+
+@layer components {
+  .h-rust { @apply font-display uppercase tracking-wider font-bold; }
+  .panel { @apply bg-panel border border-line p-6 md:p-8; }
+  .btn { @apply inline-block bg-rust hover:bg-ember text-white font-display uppercase tracking-widest px-6 py-3 transition-colors; }
+}
