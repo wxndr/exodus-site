@@ -352,7 +352,7 @@ fn monetization() -> Markup {
                     p { "Payments are made through Ko-fi, which uses PayPal or Stripe. Ko-fi is not the seller and does not hold or process the money. Your payment is between you and " (SITE) ", and we never see your card details." }
                     p { "Donations are voluntary gifts, given with nothing expected in return, and are not refundable. If you were charged twice or paid by mistake, open a support ticket on the Discord and we will review a refund." }
                     p { "Ko-fi's terms prohibit chargebacks and fraudulent disputes intended to harm the creator. If one is filed, supporter perks for that account will be removed." }
-                    p { "If a perk is changed or removed, we will announce it on the Discord. Recurring support is managed by you through Ko-fi." }
+                    p { "If a perk is changed or removed, we will announce it on the Discord." }
                 }
             }
         })
