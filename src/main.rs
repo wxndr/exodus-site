@@ -314,7 +314,7 @@ fn monetization() -> Markup {
     let vip = [
         ("VIP rank", "Any single donation of $5 USD or more grants VIP, a lifetime rank. Every VIP gets the same perks, whatever the amount. It is purely cosmetic and changes nothing about gear, stats, loot or progress."),
         ("VIP chat tag", "A neon green [VIP] tag in chat."),
-        ("Advanced vehicle paint", "Fine RGB color adjustment for your vehicle, plus animated paint effects (rainbow, pulse, police and strobe), effect speed and a soft glow. Cosmetic only: vehicle stats, damage and handling are identical."),
+        ("Advanced vehicle paint", "Fine RGB color adjustment for your vehicle, plus animated paint effects (rainbow, pulse, police and strobe) and effect speed. Cosmetic only: vehicle stats, damage and handling are identical."),
     ];
     let never = "In-game currency, discounts, weapons, ammo, clothing or gear with a gameplay use, vehicles, storage or garage slots, fast travel or other convenience features, base or building items, insurance, paid missions or events, ranks, and loot boxes.";
     section("support", "Support", "Support the server",
