@@ -194,14 +194,19 @@ fn section(id: &str, eyebrow: &str, title: &str, lead: &str, body: Markup) -> Ma
     }
 }
 
-fn card(title: &str, text: &str, n: Option<usize>) -> Markup {
+/// A ruled list row: optional number, title, text. No boxes.
+fn row(n: Option<usize>, title: &str, text: &str) -> Markup {
     html! {
-        div class="group rounded-xl border border-white/10 bg-panel/70 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-amber/50" data-r="" {
-            @if let Some(n) = n { p class="mb-3 text-xs font-bold tracking-widest text-amber/80" { (format!("{:02}", n)) } }
-            h3 class="mb-2 text-lg font-semibold" { (title) }
-            p class="text-sm leading-relaxed text-ash" { (text) }
+        div class="grid gap-x-8 gap-y-1 border-t border-white/10 py-5 md:grid-cols-[3rem_15rem_1fr]" data-r="" {
+            span class="text-sm font-bold text-amber" { @if let Some(n) = n { (format!("{:02}", n)) } }
+            h3 class="font-semibold" { (title) }
+            p class="leading-relaxed text-ash" { (text) }
         }
     }
+}
+
+fn group_title(t: &str) -> Markup {
+    html! { h3 class="mb-2 mt-14 text-sm font-semibold uppercase tracking-[.25em] text-amber first:mt-0" data-r="" { (t) } }
 }
 
 fn about() -> Markup {
@@ -216,23 +221,35 @@ fn about() -> Markup {
     section("about", "About", "What is Exodus?",
         "A co-op PvE survival server for Arma Reforger, inspired by Arma 3 Exile. Squad up, earn money, and spend it on better gear and vehicles. Players cannot damage each other, so the threat is the infected and the AI.",
         html! {
-            h3 class="mb-5 text-sm font-semibold uppercase tracking-[.25em] text-ash" data-r="" { "A typical run" }
-            div class="mb-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3" {
-                @for (i, (t, x)) in steps.iter().enumerate() { (card(t, x, Some(i + 1))) }
-            }
-            div class="grid gap-4 md:grid-cols-2" {
-                div class="rounded-xl border border-white/10 bg-panel/70 p-6" data-r="" {
-                    h3 class="mb-4 text-sm font-semibold uppercase tracking-[.25em] text-ash" { "Server staff" }
-                    dl class="space-y-3" {
-                        div class="flex justify-between gap-4 border-b border-white/10 pb-3" { dt class="text-ash" { "Owner / Creator" } dd class="font-semibold" { "wxndr" } }
-                        div class="flex justify-between gap-4" { dt class="text-ash" { "Administration" } dd class="font-semibold" { "LexiPaws" } }
+            div class="grid gap-16 lg:grid-cols-[1.4fr_1fr]" {
+                div {
+                    h3 class="mb-8 text-sm font-semibold uppercase tracking-[.25em] text-ash" data-r="" { "A typical run" }
+                    // Timeline: a single vertical line with markers.
+                    ol class="relative ml-3 border-l border-white/15" {
+                        @for (i, (t, x)) in steps.iter().enumerate() {
+                            li class="relative pb-9 pl-8 last:pb-0" data-r="" {
+                                span class="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full bg-amber ring-4 ring-ink" {}
+                                p class="text-xs font-bold tracking-widest text-amber" { (format!("STEP {:02}", i + 1)) }
+                                h4 class="mt-1 text-xl font-semibold" { (t) }
+                                p class="mt-1 max-w-xl leading-relaxed text-ash" { (x) }
+                            }
+                        }
                     }
-                    p class="mt-4 text-sm text-ash" { "More staff will be added once staff applications open." }
                 }
-                div class="rounded-xl border border-amber/30 bg-amber/[.06] p-6" data-r="" {
-                    h3 class="mb-2 text-lg font-semibold text-amber" { "Beta" }
-                    p class="text-sm leading-relaxed text-bone/90" {
-                        "Exodus is in beta. Expect bugs and ongoing fixes. Report issues on Discord with clear steps and video or screenshot evidence."
+                div class="space-y-12" {
+                    div data-r="" {
+                        h3 class="mb-4 text-sm font-semibold uppercase tracking-[.25em] text-ash" { "Server staff" }
+                        dl class="text-lg" {
+                            div class="flex justify-between gap-4 border-t border-white/10 py-3" { dt class="text-ash" { "Owner / Creator" } dd class="font-semibold" { "wxndr" } }
+                            div class="flex justify-between gap-4 border-y border-white/10 py-3" { dt class="text-ash" { "Administration" } dd class="font-semibold" { "LexiPaws" } }
+                        }
+                        p class="mt-3 text-sm text-ash" { "More staff will be added once staff applications open." }
+                    }
+                    div data-r="" {
+                        h3 class="mb-3 text-sm font-semibold uppercase tracking-[.25em] text-amber" { "In beta" }
+                        p class="leading-relaxed text-bone/90" {
+                            "Expect bugs and ongoing fixes. Report issues on Discord with clear steps and video or screenshot evidence."
+                        }
                     }
                 }
             }
@@ -240,50 +257,57 @@ fn about() -> Markup {
 }
 
 fn features() -> Markup {
-    let cards = [
+    let combat = [
         ("Mission sites", "Ten tiers of AI-held sites, from open scavenger camps and junkyard roadblocks up to walled depots, fortress strongholds and the Shadow Citadel. Higher tiers pay and drop more."),
         ("Event missions", "Six event types: contested airdrop, crash site, boss hunt, contaminated cache, moving convoy and armored strongpoint. Convoy vehicles cannot be claimed and are salvage only."),
         ("Keyed bunkers", "Guards, a boss, a siren and loot crates behind a vault door. Keys come in seven colors, and the Key Exchange trader swaps 5 keys of one color for 1 of the next."),
         ("Armed AI helicopters", "One or two AI gunships patrol the map and go after real threats. They avoid safezones. A takedown pays up to $75,000 into your bank."),
         ("Roaming AI and infected", "Bandit, higher-level and Citadel patrols roam the map, along with infected hordes. Toxic gas zones hurt anyone without a gas mask."),
+    ];
+    let economy = [
         ("Traders and economy", "The currency is in-game money only and cannot be bought. Sell prices are low on purpose, so missions are how you get ahead."),
         ("Garage and recovery", "Store vehicles in a persistent garage. Vehicles idle in a safezone are towed to it automatically. Die and your gear waits in a grave."),
         ("Base building", "Build with territory flags and code locks, using the Zimmerei building mod. Building is blocked in safezones, mission sites, military loot areas and towns."),
+        ("Casino", "Blackjack, poker, roulette and slots in the safezone. The high-roller area unlocks for $500,000."),
+    ];
+    let progress = [
         ("Parties", "Private groups with invites, teammate map markers, and optional vehicle sharing that is off by default. Disconnecting holds your spot for 10 minutes."),
         ("XM8 tablet", "Open it with /xm8. Pages for objectives, party, vehicles, territory, key exchange rates, your profile and the rules."),
         ("Objectives", "66 one-time objectives, with up to two active at once. Rewards are paid into your bank."),
         ("Travel and home", "Use /safezone to teleport to a safezone (30 minute cooldown), or /home to your own territory flag (15 minutes). Both work on foot only."),
-        ("Casino", "Blackjack, poker, roulette and slots in the safezone. The high-roller area unlocks for $500,000."),
         ("Persistent progress", "Inventory, bank, objectives, position and vehicles are saved between sessions."),
     ];
     section("features", "Features", "What you'll find on the server",
         "Features and balance change often during beta. The Discord has the latest changes.",
         html! {
-            div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" {
-                @for (t, x) in cards { (card(t, x, None)) }
-            }
+            (group_title("Combat and missions"))
+            div class="border-b border-white/10" { @for (t, x) in combat { (row(None, t, x)) } }
+            (group_title("Economy and base"))
+            div class="border-b border-white/10" { @for (t, x) in economy { (row(None, t, x)) } }
+            (group_title("Progress and squads"))
+            div class="border-b border-white/10" { @for (t, x) in progress { (row(None, t, x)) } }
         })
 }
 
 fn vehicles() -> Markup {
     let groups = [
-        ("Helicopters", "Ka-52, Mi-24, Mi-8, Mi-1, AH-64D, AH-1S, AH-6M / MH-6M, UH-1H and UH-13, plus the VT-22 tiltrotor. Prices run from $350,000 up to $20 million.", Some("hind-golden-hour")),
-        ("Jets", "The AV-8B Harrier VTOL, sold by the Black Market.", None),
-        ("Armor", "BMD-1/2, BMP-1/2/3, CV9035, Chieftain, FV4034 and Warrior, all from the Black Market.", None),
-        ("Light and wheeled", "Buggies, muscle cars, UAZ, M998 and M1025, JLTVs with turret options, BRDM-2, BTR-70, K17 APCs, Gladiator and SUVs, and trucks.", Some("beetle-frogs")),
+        ("Helicopters", "Ka-52, Mi-24, Mi-8, Mi-1, AH-64D, AH-1S, AH-6M / MH-6M, UH-1H and UH-13, plus the VT-22 tiltrotor. Prices run from $350,000 up to $20 million."),
+        ("Jets", "The AV-8B Harrier VTOL, sold by the Black Market."),
+        ("Armor", "BMD-1/2, BMP-1/2/3, CV9035, Chieftain, FV4034 and Warrior, all from the Black Market."),
+        ("Light and wheeled", "Buggies, muscle cars, UAZ, M998 and M1025, JLTVs with turret options, BRDM-2, BTR-70, K17 APCs, Gladiator and SUVs, and trucks."),
     ];
     section("vehicles", "Vehicles", "What you can drive and fly",
         "Vehicles are bought from traders with in-game money and kept in your garage. They can be sold back to the garage for 50% of the current price.",
         html! {
-            div class="grid gap-4 md:grid-cols-2" {
-                @for (name, text, img) in groups {
-                    div class="relative overflow-hidden rounded-xl border border-white/10 bg-panel/70 p-6 transition-colors duration-300 hover:border-amber/50" data-r="" {
-                        @if let Some(img) = img {
-                            img class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[.14]" src=(format!("assets/community/{img}.jpg")) alt="" loading="lazy";
-                        }
-                        div class="relative" {
-                            h3 class="mb-2 text-lg font-semibold text-amber" { (name) }
-                            p class="text-sm leading-relaxed text-bone/80" { (text) }
+            div class="grid items-center gap-12 lg:grid-cols-2" {
+                div class="overflow-hidden" data-r="" {
+                    img class="w-full" src="assets/community/hinds-over-sea.jpg" alt="Two Mi-24 helicopters over the coast" loading="lazy";
+                }
+                dl {
+                    @for (name, text) in groups {
+                        div class="border-t border-white/10 py-5 last:border-b" data-r="" {
+                            dt class="mb-1 font-semibold text-amber" { (name) }
+                            dd class="leading-relaxed text-bone/80" { (text) }
                         }
                     }
                 }
@@ -300,9 +324,9 @@ fn gallery() -> Markup {
     section("gallery", "Gallery", "From the server",
         "Screenshots taken in-game by our players. Click one to see it full size.",
         html! {
-            div class="columns-1 gap-4 sm:columns-2 lg:columns-3" {
+            div class="columns-1 gap-3 sm:columns-2 lg:columns-3" {
                 @for file in shots {
-                    a class="group mb-4 block break-inside-avoid overflow-hidden rounded-lg border border-white/10" href=(format!("assets/community/{file}.jpg")) target="_blank" rel="noopener" {
+                    a class="group mb-3 block break-inside-avoid overflow-hidden" href=(format!("assets/community/{file}.jpg")) target="_blank" rel="noopener" {
                         img class="w-full transition-transform duration-500 group-hover:scale-[1.04]"
                             src=(format!("assets/community/{file}.jpg")) alt="Screenshot from the Exodus PvE server" loading="lazy";
                     }
@@ -324,21 +348,20 @@ fn server() -> Markup {
     section("server", "Servers", "Join Exodus",
         "Two North America servers, both with BattlEye anti-cheat.",
         html! {
-            div class="mb-12 grid gap-4 md:grid-cols-2" {
+            div class="mb-16 border-b border-white/10" {
                 @for (name, addr) in servers {
-                    div class="rounded-xl border border-white/10 bg-panel/70 p-6" data-r="" {
-                        h3 class="mb-4 text-lg font-semibold" { (name) }
-                        div class="flex items-center justify-between gap-3 rounded-lg bg-black/40 px-4 py-3" {
-                            span class="font-mono text-amber" { (addr) }
-                            button type="button" class="rounded-md border border-white/20 px-3 py-1 text-xs font-semibold text-white/80 transition-colors hover:border-amber hover:text-amber" data-copy=(addr) { "Copy" }
+                    div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 py-6" data-r="" {
+                        h3 class="text-xl font-semibold md:text-2xl" { (name) }
+                        div class="flex items-center gap-4" {
+                            span class="font-mono text-lg text-amber" { (addr) }
+                            button type="button" class="rounded-full border border-white/25 px-4 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:border-amber hover:text-amber" data-copy=(addr) { "Copy" }
                         }
-                        p class="mt-4 text-xs uppercase tracking-widest text-ash" { "North America · BattlEye" }
                     }
                 }
             }
-            h3 class="mb-5 text-sm font-semibold uppercase tracking-[.25em] text-ash" data-r="" { "How to join" }
-            div class="grid gap-4 md:grid-cols-3" {
-                @for (i, (t, x)) in steps.iter().enumerate() { (card(t, x, Some(i + 1))) }
+            (group_title("How to join"))
+            div class="border-b border-white/10" {
+                @for (i, (t, x)) in steps.iter().enumerate() { (row(Some(i + 1), t, x)) }
             }
         })
 }
@@ -361,8 +384,8 @@ fn rules() -> Markup {
     section("rules", "Rules", "Server & Discord rules",
         "Read through every rule before hopping onto the server. All community members and survivors are expected to follow them.",
         html! {
-            div class="grid gap-4 md:grid-cols-2" {
-                @for (i, (t, x)) in rules.iter().enumerate() { (card(t, x, Some(i + 1))) }
+            div class="border-b border-white/10" {
+                @for (i, (t, x)) in rules.iter().enumerate() { (row(Some(i + 1), t, x)) }
             }
             p class="mt-8 text-bone/90" data-r="" {
                 "Need help or found a bug? Open a support ticket or post in #bugs with clear steps and video or screenshot proof."
@@ -383,34 +406,28 @@ fn monetization() -> Markup {
         "Skins and retextures with identical stats and no camouflage advantage",
     ];
     section("monetization", "Support", "Supporting the server",
-        "Support helps cover hosting costs.",
+        "Nothing on this server can be bought to gain a gameplay advantage. Supporter perks are either outside the game or purely cosmetic, in line with the Bohemia Interactive Server Monetization Rules. Support helps cover hosting costs.",
         html! {
-            div class="mb-8 rounded-xl border border-amber/30 bg-amber/[.06] p-6" data-r="" {
-                p class="font-semibold" { "Nothing on this server can be bought to gain a gameplay advantage." }
-                p class="mt-1 text-sm text-ash" {
-                    "Supporter perks are either outside the game or purely cosmetic, in line with the Bohemia Interactive Server Monetization Rules."
-                }
+            div class="mb-14 flex flex-wrap items-baseline gap-x-6 gap-y-1" data-r="" {
+                span class="text-6xl font-bold text-amber" { "$5.00" }
+                span class="max-w-md text-ash" { "USD minimum. There is no fixed price: give what you like from there. Every supporter gets the same perks." }
             }
-            div class="mb-8 flex flex-wrap items-baseline gap-x-6 gap-y-1" data-r="" {
-                span class="text-5xl font-bold text-amber" { "$5.00" }
-                span class="text-ash" { "USD minimum. There is no fixed price: give what you like from there. Every supporter gets the same perks." }
-            }
-            div class="grid gap-4 md:grid-cols-2" {
-                div class="rounded-xl border border-white/10 bg-panel/70 p-6" data-r="" {
-                    h3 class="mb-4 font-semibold" { "Outside the game" }
-                    ul class="space-y-3 text-sm text-bone/85" {
-                        @for p in outside { li class="flex gap-3" { span class="text-amber" { "✓" } (p) } }
+            div class="grid gap-12 md:grid-cols-2" {
+                div data-r="" {
+                    h3 class="mb-3 text-sm font-semibold uppercase tracking-[.25em] text-ash" { "Outside the game" }
+                    ul class="border-b border-white/10" {
+                        @for p in outside { li class="border-t border-white/10 py-3 text-bone/90" { (p) } }
                     }
                 }
-                div class="rounded-xl border border-white/10 bg-panel/70 p-6" data-r="" {
-                    h3 class="mb-1 font-semibold" { "In game, cosmetic only" }
-                    p class="mb-4 text-xs uppercase tracking-widest text-ash" { "Draft · pending Bohemia approval" }
-                    ul class="space-y-3 text-sm text-bone/85" {
-                        @for p in ingame { li class="flex gap-3" { span class="text-amber" { "✓" } (p) } }
+                div data-r="" {
+                    h3 class="mb-3 text-sm font-semibold uppercase tracking-[.25em] text-ash" { "In game, cosmetic only" }
+                    ul class="border-b border-white/10" {
+                        @for p in ingame { li class="border-t border-white/10 py-3 text-bone/90" { (p) } }
                     }
+                    p class="mt-3 text-xs uppercase tracking-widest text-amber" { "Draft · pending Bohemia approval" }
                 }
             }
-            div class="mt-8 flex flex-wrap items-center gap-4" data-r="" {
+            div class="mt-12 flex flex-wrap items-center gap-4" data-r="" {
                 a class="rounded-full bg-amber px-8 py-3 text-sm font-semibold text-ink transition-colors hover:bg-amber-hi" href=(KOFI_URL) target="_blank" rel="noopener" { "Support on Ko-fi" }
                 span class="text-sm text-ash" { "Payments are processed by Ko-fi. Refund and cancellation policy to be announced." }
             }
@@ -421,11 +438,11 @@ fn mods() -> Markup {
     section("mods", "Mods", "Third-party mods",
         "Every mod on a monetized server needs permission from its author, or a licence that allows monetized use. Author and permission details are being added.",
         html! {
-            details class="rounded-xl border border-white/10 bg-panel/70" data-r="" {
-                summary class="cursor-pointer px-6 py-4 font-semibold text-amber hover:text-amber-hi" { "Show full mod list (" (mods::MODS.len()) ")" }
-                div class="max-h-[600px] overflow-auto px-6 pb-4" {
+            details class="border-y border-white/10" data-r="" {
+                summary class="cursor-pointer py-5 font-semibold text-amber hover:text-amber-hi" { "Show full mod list (" (mods::MODS.len()) ")" }
+                div class="max-h-[600px] overflow-auto pb-4" {
                     table class="w-full text-left text-sm" {
-                        thead class="sticky top-0 bg-panel" { tr class="border-b border-white/10 text-ash" {
+                        thead class="sticky top-0 bg-ink" { tr class="border-b border-white/10 text-ash" {
                             th class="py-3 pr-4 font-semibold" { "#" }
                             th class="py-3 pr-4 font-semibold" { "Mod" }
                             th class="py-3 pr-4 font-semibold" { "Version" }
