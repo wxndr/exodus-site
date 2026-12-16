@@ -49,8 +49,6 @@ fn page() -> Markup {
             }
             body {
                 (hero())
-                div class="fixed inset-0 -z-10 bg-ink bg-cover bg-center blur-2xl brightness-[.22]"
-                    style="background-image:url(assets/community/hind-dusk.jpg)" aria-hidden="true" {}
                 main class="mx-auto w-full max-w-[1800px] px-6 pb-12 md:px-16" {
                     (about())
                     (features())
@@ -236,25 +234,19 @@ fn vehicles() -> Markup {
 }
 
 fn gallery() -> Markup {
+    // Best shots first. Plain layout, no captions.
     let shots = [
-        ("hind-dusk", "Mi-24 at dusk"),
-        ("ka52-ridge", "Ka-52 over the ridge"),
-        ("hinds-over-sea", "Two Mi-24s over the coast"),
-        ("crash-site", "A burning wreck"),
-        ("huey-patrol", "UH-1H on patrol"),
-        ("hind-golden-hour", "Mi-24 at golden hour"),
-        ("huey-sunset", "UH-1H at sunset"),
-        ("snipers-smoke", "Snipers in the smoke"),
+        "hind-dusk", "ka52-ridge", "squad-tpose", "hinds-over-sea", "crash-site", "frog-lounge",
+        "hinds-tarmac", "huey-patrol", "beetle-frogs", "hind-golden-hour", "osprey-pad", "snipers-smoke",
+        "huey-sunset", "hind-dust", "night-patrol",
     ];
     section("gallery", "Gallery", "From the server", html! {
         p class="mb-6 max-w-5xl text-ash" { "Screenshots taken in-game by our players. Click one to see it full size." }
-        div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" {
-            @for (i, (file, caption)) in shots.iter().enumerate() {
-                a class=(if i == 0 { "group relative col-span-2 row-span-2 block overflow-hidden" } else { "group relative block overflow-hidden" })
-                    href=(format!("assets/community/{file}.jpg")) target="_blank" rel="noopener" {
-                    img class="aspect-video h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        src=(format!("assets/community/{file}.jpg")) alt=(caption) loading="lazy";
-                    span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-2 pt-8 text-xs text-white/90" { (caption) }
+        div class="columns-1 gap-3 sm:columns-2 lg:columns-3" {
+            @for file in shots {
+                a class="mb-3 block break-inside-avoid overflow-hidden" href=(format!("assets/community/{file}.jpg")) target="_blank" rel="noopener" {
+                    img class="w-full transition-transform duration-500 hover:scale-[1.03]"
+                        src=(format!("assets/community/{file}.jpg")) alt="Screenshot from the Exodus PvE server" loading="lazy";
                 }
             }
         }
