@@ -1,5 +1,5 @@
 {
-  "name": "exodus-site",
+  "name": "exoduspve",
   "private": true,
   "scripts": {
     "html": "cargo run --release",

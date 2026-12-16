@@ -7,4 +7,4 @@ Pages are generated in Rust (Maud templates, `src/main.rs`) and styled with Tail
 - `npm install` once
 - `npm run build` generates `dist/` (HTML via cargo, CSS via Tailwind)
 - `npm run deploy` builds and deploys to Cloudflare
-- Put `logo.png` and `bg.jpg` in `static/`; they are copied to `dist/assets/`
+- Put `logo.png` in `static/` and screenshots in `static/community/`; they are copied to `dist/assets/`

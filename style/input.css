@@ -12,6 +12,14 @@
   --font-display: "Poppins", system-ui, sans-serif;
   --font-body: "Poppins", system-ui, sans-serif;
   --animate-float: float 7s ease-in-out infinite;
+  --animate-slide: slide 42s ease-in-out infinite both;
+  @keyframes slide {
+    0% { opacity: 0; }
+    4% { opacity: 1; }
+    17% { opacity: 1; }
+    21% { opacity: 0; }
+    100% { opacity: 0; }
+  }
   @keyframes float {
     0%, 100% { transform: translateY(0) scale(1); }
     50% { transform: translateY(-10px) scale(1.02); }
