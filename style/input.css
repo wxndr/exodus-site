@@ -28,6 +28,9 @@
 
 @layer components {
   header.nav.scrolled { background: rgba(15,17,19,.86); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .navlink { font-size: .875rem; font-weight: 500; color: rgba(255,255,255,.78); transition: color .2s; }
+  .navlink:hover, .navlink.active { color: var(--color-amber); }
+  header.nav.menu-open { background: rgba(15,17,19,.95); }
   .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.in { opacity: 1; transform: none; }
 }
