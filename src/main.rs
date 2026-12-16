@@ -312,7 +312,7 @@ fn monetization() -> Markup {
         ("Party clan tags", "Party leaders can set a clan tag and a tag color that shows in chat. Free for every player."),
     ];
     let vip = [
-        ("VIP rank", "One supporter rank, VIP, that is permanent once granted. It is purely cosmetic and changes nothing about gear, stats, loot or progress."),
+        ("VIP rank", "Any single donation of $5 USD or more grants VIP, a lifetime rank. Every VIP gets the same perks, whatever the amount. It is purely cosmetic and changes nothing about gear, stats, loot or progress."),
         ("VIP chat tag", "A neon green [VIP] tag in chat."),
         ("Advanced vehicle paint", "Fine RGB color adjustment for your vehicle, plus animated paint effects (rainbow, pulse, police and strobe), effect speed and a soft glow. Cosmetic only: vehicle stats, damage and handling are identical."),
     ];
@@ -328,7 +328,7 @@ fn monetization() -> Markup {
         html! {
             div class="mb-14 flex flex-wrap items-center gap-x-8 gap-y-4" data-r="" {
                 a class="rounded-full bg-amber px-10 py-4 text-base font-semibold text-ink transition-colors hover:bg-amber-hi" href=(KOFI_URL) target="_blank" rel="noopener" { "Support on Ko-fi" }
-                p class="max-w-md text-ash" { span class="font-bold text-amber" { "$5.00 USD minimum." } " There is no fixed price: give what you like from there. Every supporter gets the same perks." }
+                p class="max-w-md text-ash" { span class="font-bold text-amber" { "$5.00 USD minimum." } " Any donation of $5 USD or more grants VIP, and giving more doesn't unlock anything extra. Donate whenever you like, only if you want to help cover monthly upkeep and maintenance." }
             }
             (group_title("Available now, outside the game"))
             div class="border-b border-white/10" { @for (t, x) in now { (row(None, t, x)) } }
