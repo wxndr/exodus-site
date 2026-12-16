@@ -316,12 +316,6 @@ fn monetization() -> Markup {
         ("VIP chat tag", "A neon green [VIP] tag in chat."),
         ("Advanced vehicle paint", "Fine RGB color adjustment for your vehicle, plus animated paint effects (rainbow, pulse, police and strobe), effect speed and a soft glow. Cosmetic only: vehicle stats, damage and handling are identical."),
     ];
-    let planned = [
-        ("Priority queue", "A limited number of priority queue or reserved slots."),
-        ("Name color, tag and chat prefix", "A custom in-game name color, clan tag or personal chat prefix."),
-        ("Cosmetics", "Reskins and retextures of existing items with identical stats, and small decorative items such as hats, armbands and glasses."),
-        ("Community goals", "When a monthly donation goal is reached, everyone on the server gets a reward, such as extra loot spawns, an extra airdrop event, or a one-time cash claim. It is equal for every player, whether they donated or not."),
-    ];
     let never = "In-game currency, discounts, weapons, ammo, clothing or gear with a gameplay use, vehicles, storage or garage slots, fast travel or other convenience features, base or building items, insurance, paid missions or events, ranks, and loot boxes.";
     section("support", "Support", "Support the server",
         "Exodus is free to play. Support helps cover hosting costs, and nothing on this server can be bought to gain a gameplay advantage.",
@@ -332,14 +326,12 @@ fn monetization() -> Markup {
             }
             (group_title("Available now, outside the game"))
             div class="border-b border-white/10" { @for (t, x) in now { (row(None, t, x)) } }
-            (group_title("Pending Bohemia approval: VIP"))
+            (group_title("Pending Bohemia approval"))
             p class="mb-3 text-sm text-ash" data-r="" {
                 "Pending approval from Bohemia Interactive. These are not live for supporters. They will only start once approved under its "
                 a class="text-amber hover:text-amber-hi" href=(BOHEMIA_RULES_URL) target="_blank" rel="noopener" { "Arma Reforger server monetization rules" } "."
             }
             div class="border-b border-white/10" { @for (t, x) in vip { (row(None, t, x)) } }
-            (group_title("Pending Bohemia approval: other proposals"))
-            div class="border-b border-white/10" { @for (t, x) in planned { (row(None, t, x)) } }
             (group_title("In development, free for everyone"))
             p class="mb-3 text-sm text-ash" data-r="" { "These are not tied to any donation and every player gets them. They are not live yet." }
             div class="border-b border-white/10" { @for (t, x) in free_planned { (row(None, t, x)) } }
